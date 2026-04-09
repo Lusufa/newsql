@@ -1,0 +1,5 @@
+{
+  "name": "SQLGenius",
+  "description": "AI-powered SQL query generator. Convert natural language to SQL queries instantly with support for custom database schemas.",
+  "requestFramePermissions": []
+}
