@@ -5,13 +5,16 @@
 
 import SQLGenerator from "./components/SQLGenerator";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/src/components/theme-provider";
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-[#f8fbff] font-sans antialiased">
-      <SQLGenerator />
-      <Toaster position="top-center" />
-    </div>
+    <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
+      <div className="min-h-screen transition-colors duration-500 bg-background font-sans antialiased">
+        <SQLGenerator />
+        <Toaster position="top-center" />
+      </div>
+    </ThemeProvider>
   );
 }
 

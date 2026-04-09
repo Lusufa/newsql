@@ -5,14 +5,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Loader2, 
-  Database, 
-  History, 
-  Upload, 
-  Table as TableIcon, 
-  Code2, 
-  Trash2, 
+import {
+  Loader2,
+  Database,
+  History,
+  Upload,
+  Table as TableIcon,
+  Code2,
+  Trash2,
   FileText,
   ChevronRight
 } from "lucide-react";
@@ -21,6 +21,7 @@ import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "motion/react";
 import Papa from "papaparse";
+import { ThemeToggle } from "@/src/components/theme-toggle";
 
 interface QueryResult {
   sql: string;
@@ -71,7 +72,7 @@ export default function SQLGenerator() {
     reader.onload = (e) => {
       const content = e.target?.result as string;
       let schemaStr = content;
-      
+
       if (file.name.endsWith('.csv')) {
         Papa.parse(content, {
           header: true,
@@ -151,7 +152,7 @@ export default function SQLGenerator() {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-white">
+    <div className="flex h-screen overflow-hidden bg-background">
       {/* Sidebar */}
       <aside className="w-[280px] bg-sidebar border-r flex flex-col">
         <div className="p-6 border-b flex items-center gap-2">
@@ -163,11 +164,10 @@ export default function SQLGenerator() {
             <div
               key={file.id}
               onClick={() => selectFile(file)}
-              className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all ${
-                selectedFileId === file.id 
-                  ? "bg-sidebar-accent shadow-sm" 
+              className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all ${selectedFileId === file.id
+                  ? "bg-sidebar-accent shadow-sm"
                   : "hover:bg-muted/50"
-              }`}
+                }`}
             >
               <div className="flex items-center gap-3 overflow-hidden">
                 <FileText className={`w-5 h-5 flex-shrink-0 ${selectedFileId === file.id ? "text-primary" : "text-muted-foreground"}`} />
@@ -192,25 +192,28 @@ export default function SQLGenerator() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-hidden bg-background">
         {/* Header */}
-        <header className="p-6 flex items-center gap-3">
-          <div className="p-2 bg-primary/10 rounded-lg">
-            <Database className="w-6 h-6 text-primary" />
+        <header className="p-6 flex items-center justify-between border-b border-border/50 bg-card/10 backdrop-blur-sm sticky top-0 z-10">
+          <div className="flex items-center gap-3">
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Database className="w-6 h-6 text-primary" />
+            </div>
+            <h1 className="text-2xl font-bold text-foreground">SQL Genius</h1>
           </div>
-          <h1 className="text-2xl font-bold text-foreground">SQL Genius</h1>
+          <ThemeToggle />
         </header>
 
         <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Left Column: Step 1 and Step 2 */}
           <div className="space-y-8">
             {/* Step 1: Schema */}
-            <section className="space-y-4">
-              <h2 className="text-xl font-bold text-foreground">1. Provide Database Schema</h2>
-              <Card className="bg-card border-border shadow-none">
-                <CardContent className="p-4 space-y-4">
-                  <Tabs value={schemaTab} onValueChange={setSchemaTab} className="w-full">
-                    <TabsList className="grid w-full grid-cols-2 bg-muted p-1">
-                      <TabsTrigger value="schema" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Schema</TabsTrigger>
-                      <TabsTrigger value="import" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Import File</TabsTrigger>
+            <section>
+              <Card className="bg-muted/40 border-border shadow-sm">
+                <CardContent className="p-6 space-y-4">
+                  <h2 className="text-xl font-bold text-foreground mb-4">1. Provide Database Schema</h2>
+                  <Tabs value={schemaTab} onValueChange={setSchemaTab} className="w-full flex-col">
+                    <TabsList className="grid w-full grid-cols-2 bg-slate-200/50 dark:bg-muted p-1 mb-4 rounded-lg">
+                      <TabsTrigger value="schema" className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md">Schema</TabsTrigger>
+                      <TabsTrigger value="import" className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md">Import File</TabsTrigger>
                     </TabsList>
                     <TabsContent value="schema" className="mt-4">
                       <Textarea
@@ -223,16 +226,16 @@ export default function SQLGenerator() {
                     <TabsContent value="import" className="mt-4">
                       <div className="border-2 border-dashed border-border rounded-lg p-10 flex flex-col items-center justify-center bg-background">
                         <Upload className="w-10 h-10 text-muted-foreground/30 mb-4" />
-                        <Label 
-                          htmlFor="main-file-upload" 
+                        <Label
+                          htmlFor="main-file-upload"
                           className="cursor-pointer bg-muted hover:bg-accent px-4 py-2 rounded-md text-sm font-medium transition-colors"
                         >
                           Choose File
                         </Label>
-                        <input 
-                          id="main-file-upload" 
-                          type="file" 
-                          className="hidden" 
+                        <input
+                          id="main-file-upload"
+                          type="file"
+                          className="hidden"
                           onChange={handleFileUpload}
                         />
                         <p className="mt-2 text-xs text-muted-foreground">CSV, JSON, SQL, or TXT</p>
@@ -254,7 +257,7 @@ export default function SQLGenerator() {
                     value={prompt}
                     onChange={(e) => setPrompt(e.target.value)}
                   />
-                  <Button 
+                  <Button
                     onClick={handleGenerate}
                     disabled={loading}
                     className="w-full h-12 bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-lg rounded-lg transition-all active:scale-[0.98]"
@@ -290,7 +293,7 @@ export default function SQLGenerator() {
                       animate={{ opacity: 1, y: 0 }}
                       className="space-y-4"
                     >
-                      <Tabs value={resultTab} onValueChange={setResultTab} className="w-full">
+                      <Tabs value={resultTab} onValueChange={setResultTab} className="w-full flex-col">
                         <TabsList className="bg-muted p-1 mb-4">
                           <TabsTrigger value="code" className="gap-2 data-[state=active]:bg-background">
                             <Code2 className="w-4 h-4" />
@@ -301,7 +304,7 @@ export default function SQLGenerator() {
                             Preview
                           </TabsTrigger>
                         </TabsList>
-                        
+
                         <TabsContent value="code" className="mt-0">
                           <div className="rounded-lg overflow-hidden border border-border">
                             <SyntaxHighlighter
@@ -346,7 +349,7 @@ export default function SQLGenerator() {
                           </div>
                         </TabsContent>
                       </Tabs>
-                      
+
                       <div className="p-4 bg-background rounded-lg border border-border max-h-[150px] overflow-y-auto">
                         <h4 className="font-bold text-sm text-foreground mb-1">Explanation</h4>
                         <p className="text-sm text-muted-foreground leading-relaxed">
