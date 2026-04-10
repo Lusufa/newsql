@@ -14,7 +14,11 @@ import {
   Code2,
   Trash2,
   FileText,
-  ChevronRight
+  ChevronRight,
+  Menu,
+  X,
+  Copy,
+  Check
 } from "lucide-react";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
@@ -46,6 +50,9 @@ export default function SQLGenerator() {
   const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
   const [schemaTab, setSchemaTab] = useState("schema");
   const [resultTab, setResultTab] = useState("table");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
 
   // Load history from localStorage
   useEffect(() => {
@@ -151,22 +158,59 @@ export default function SQLGenerator() {
     }
   };
 
+  const handleCopy = () => {
+    if (!result?.sql) return;
+    navigator.clipboard.writeText(result.sql);
+    setIsCopied(true);
+    toast.success("Query copied to clipboard!");
+    setTimeout(() => setIsCopied(false), 2000);
+  };
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      {/* Mobile Overlay */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-[280px] bg-sidebar border-r flex flex-col">
-        <div className="p-6 border-b flex items-center gap-2">
-          <History className="w-5 h-5 text-muted-foreground" />
-          <h2 className="font-bold text-lg text-foreground">Schema History</h2>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-[280px] bg-sidebar border-r flex flex-col transform transition-all duration-300 ease-in-out md:relative md:translate-x-0 ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        } ${isSidebarCollapsed ? "md:-ml-[280px]" : "md:ml-0"
+        }`}>
+        {/* Desktop Sidebar Toggle */}
+        <Button
+          variant="outline"
+          size="icon"
+          className={`hidden md:flex absolute top-6 h-8 w-8 rounded-full bg-background z-50 border shadow-sm transition-all duration-300 hover:bg-muted ${isSidebarCollapsed ? "-right-8" : "-right-4"
+            }`}
+          onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        >
+          <ChevronRight className={`w-4 h-4 transition-transform duration-300 ${isSidebarCollapsed ? "" : "rotate-180"}`} />
+        </Button>
+
+        <div className="p-4 md:p-6 border-b flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <History className="w-5 h-5 text-muted-foreground" />
+            <h2 className="font-bold text-lg text-foreground">Schema History</h2>
+          </div>
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setIsSidebarOpen(false)}>
+            <X className="w-5 h-5" />
+          </Button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           {schemaHistory.map((file) => (
             <div
               key={file.id}
-              onClick={() => selectFile(file)}
+              onClick={() => {
+                selectFile(file);
+                setIsSidebarOpen(false);
+              }}
               className={`group flex items-center justify-between p-3 rounded-lg cursor-pointer transition-all ${selectedFileId === file.id
-                  ? "bg-sidebar-accent shadow-sm"
-                  : "hover:bg-muted/50"
+                ? "bg-sidebar-accent shadow-sm"
+                : "hover:bg-muted/50"
                 }`}
             >
               <div className="flex items-center gap-3 overflow-hidden">
@@ -175,7 +219,7 @@ export default function SQLGenerator() {
               </div>
               <button
                 onClick={(e) => deleteFile(e, file.id)}
-                className="opacity-0 group-hover:opacity-100 p-1 hover:text-red-600 transition-opacity"
+                className="md:opacity-0 group-hover:opacity-100 p-1 hover:text-red-600 transition-opacity"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -190,25 +234,28 @@ export default function SQLGenerator() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 flex flex-col overflow-hidden bg-background">
+      <main className="flex-1 flex flex-col overflow-hidden bg-background w-full">
         {/* Header */}
-        <header className="p-6 flex items-center justify-between border-b border-border/50 bg-card/10 backdrop-blur-sm sticky top-0 z-10">
+        <header className="p-4 md:p-6 flex items-center justify-between border-b border-border/50 bg-card/10 backdrop-blur-sm sticky top-0 z-10 w-full">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-primary/10 rounded-lg">
+            <Button variant="outline" size="icon" className="md:hidden" onClick={() => setIsSidebarOpen(true)}>
+              <Menu className="w-5 h-5" />
+            </Button>
+            <div className="p-2 bg-primary/10 rounded-lg hidden md:block">
               <Database className="w-6 h-6 text-primary" />
             </div>
-            <h1 className="text-2xl font-bold text-foreground">SQL Genius</h1>
+            <h1 className="text-xl md:text-2xl font-bold text-foreground">SQL Genius</h1>
           </div>
           <ThemeToggle />
         </header>
 
-        <div className="flex-1 overflow-y-auto p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="flex-1 overflow-y-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-8 w-full">
           {/* Left Column: Step 1 and Step 2 */}
-          <div className="space-y-8">
+          <div className="space-y-6 md:space-y-8 min-w-0">
             {/* Step 1: Schema */}
             <section>
               <Card className="bg-muted/40 border-border shadow-sm">
-                <CardContent className="p-6 space-y-4">
+                <CardContent className="p-4 md:p-6 space-y-4">
                   <h2 className="text-xl font-bold text-foreground mb-4">1. Provide Database Schema</h2>
                   <Tabs value={schemaTab} onValueChange={setSchemaTab} className="w-full flex-col">
                     <TabsList className="grid w-full grid-cols-2 bg-slate-200/50 dark:bg-muted p-1 mb-4 rounded-lg">
@@ -270,10 +317,10 @@ export default function SQLGenerator() {
           </div>
 
           {/* Right Column: Step 3: Result */}
-          <section className="space-y-4 h-full flex flex-col">
+          <section className="space-y-4 h-full flex flex-col min-w-0">
             <h2 className="text-xl font-bold text-foreground">3. Generated Result</h2>
             <Card className="bg-card border-border shadow-none flex-1 min-h-[500px]">
-              <CardContent className="p-4 h-full">
+              <CardContent className="p-4 md:p-6 h-full flex flex-col">
                 <AnimatePresence mode="wait">
                   {loading ? (
                     <motion.div
@@ -284,7 +331,7 @@ export default function SQLGenerator() {
                       className="h-full flex flex-col items-center justify-center text-center text-muted-foreground py-20"
                     >
                       <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
-                      <p className="text-sm font-medium">Generating SQL & Mock Data...</p>
+                      <p className="text-sm font-medium">Generating SQL...</p>
                     </motion.div>
                   ) : result ? (
                     <motion.div
@@ -306,7 +353,16 @@ export default function SQLGenerator() {
                         </TabsList>
 
                         <TabsContent value="code" className="mt-0">
-                          <div className="rounded-lg overflow-hidden border border-border">
+                          <div className="rounded-lg overflow-hidden border border-border relative group">
+                            <Button
+                              size="icon"
+                              variant="secondary"
+                              className="absolute top-2 right-2 h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity bg-white/10 hover:bg-white/20 backdrop-blur-sm z-10"
+                              onClick={handleCopy}
+                              title="Copy to clipboard"
+                            >
+                              {isCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4 text-slate-300" />}
+                            </Button>
                             <SyntaxHighlighter
                               language="sql"
                               style={vscDarkPlus}
@@ -367,6 +423,11 @@ export default function SQLGenerator() {
             </Card>
           </section>
         </div>
+
+        {/* Footer */}
+        <footer className="py-3 text-center text-sm text-muted-foreground border-t border-border/50 bg-card/10 backdrop-blur-sm mt-auto z-10">
+          Built by प्यार से <a href="https://rtportfolio-eta.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-semibold transition-colors">RT</a>
+        </footer>
       </main>
     </div>
   );
